@@ -19,6 +19,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Instructor extends Model
 {
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(ClassSchedule::class);
+    }
+
     public function compensationRules(): HasMany
     {
         return $this->hasMany(InstructorCompensationRule::class);
