@@ -402,10 +402,13 @@
                 Jadwal Kelas
             </a>
 
-            <span class="nav-link disabled">
+            <a
+                href="{{ route('admin.members.index') }}"
+                class="nav-link {{ request()->routeIs('admin.members.*') ? 'active' : '' }}"
+            >
                 <span class="nav-icon">♙</span>
                 Data Member
-            </span>
+            </a>
 
             <span class="nav-link disabled">
                 <span class="nav-icon">◷</span>

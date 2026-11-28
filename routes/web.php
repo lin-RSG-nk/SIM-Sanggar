@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Kasir\AttendanceController;
+use App\Http\Controllers\Kasir\MemberController as KasirMemberController;
 use App\Http\Controllers\Admin\ClassScheduleController;
 use App\Http\Controllers\Admin\InstructorController;
+use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\StudioClassController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
@@ -94,6 +96,22 @@ Route::middleware('auth')->group(function () {
 
         Route::patch('/schedules/{schedule}/status', [ClassScheduleController::class, 'toggleStatus'])
             ->name('schedules.toggle-status');
+
+        // Kelola Data Member
+        Route::get('/members', [AdminMemberController::class, 'index'])
+            ->name('members.index');
+
+        Route::post('/members', [AdminMemberController::class, 'store'])
+            ->name('members.store');
+
+        Route::get('/members/{member}', [AdminMemberController::class, 'show'])
+            ->name('members.show');
+
+        Route::put('/members/{member}', [AdminMemberController::class, 'update'])
+            ->name('members.update');
+
+        Route::patch('/members/{member}/status', [AdminMemberController::class, 'toggleStatus'])
+            ->name('members.toggle-status');
     });
 
     // Khusus Kasir
@@ -111,6 +129,19 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/attendance', [AttendanceController::class, 'store'])
             ->name('attendance.store');
+
+        // Data Member (Kasir)
+        Route::get('/members', [KasirMemberController::class, 'index'])
+            ->name('members.index');
+
+        Route::post('/members', [KasirMemberController::class, 'store'])
+            ->name('members.store');
+
+        Route::get('/members/{member}', [KasirMemberController::class, 'show'])
+            ->name('members.show');
+
+        Route::put('/members/{member}', [KasirMemberController::class, 'update'])
+            ->name('members.update');
     });
 
     // Khusus Owner

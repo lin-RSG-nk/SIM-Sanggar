@@ -27,6 +27,11 @@ class Membership extends Model
         return $this->belongsTo(Member::class);
     }
 
+    public function membershipPackage(): BelongsTo
+    {
+        return $this->belongsTo(MembershipPackage::class);
+    }
+
     public function attendances(): HasMany
     {
         return $this->hasMany(Attendance::class);

@@ -34,4 +34,12 @@ class Member extends Model
     {
         return $this->hasMany(Attendance::class);
     }
+
+    protected function casts(): array
+    {
+        return [
+            'birth_date' => 'date',
+            'registered_at' => 'date',
+        ];
+    }
 }

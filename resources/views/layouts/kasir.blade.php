@@ -331,10 +331,13 @@
 
         <nav class="sidebar-nav">
 
-            <span class="nav-link disabled">
+            <a
+                href="{{ route('kasir.members.index') }}"
+                class="nav-link {{ request()->routeIs('kasir.members.*') ? 'active' : '' }}"
+            >
                 <span class="nav-icon">♙</span>
                 Data Member
-            </span>
+            </a>
 
             <span class="nav-link disabled">
                 <span class="nav-icon">✓</span>
