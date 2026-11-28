@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Kasir\AttendanceController;
+use App\Http\Controllers\Admin\ClassScheduleController;
 use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\StudioClassController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -77,6 +78,22 @@ Route::middleware('auth')->group(function () {
 
         Route::patch('/instructors/{instructor}/status', [InstructorController::class, 'toggleStatus'])
             ->name('instructors.toggle-status');
+
+        // Kelola Jadwal Kelas
+        Route::get('/schedules', [ClassScheduleController::class, 'index'])
+            ->name('schedules.index');
+
+        Route::post('/schedules', [ClassScheduleController::class, 'store'])
+            ->name('schedules.store');
+
+        Route::get('/schedules/{schedule}', [ClassScheduleController::class, 'show'])
+            ->name('schedules.show');
+
+        Route::put('/schedules/{schedule}', [ClassScheduleController::class, 'update'])
+            ->name('schedules.update');
+
+        Route::patch('/schedules/{schedule}/status', [ClassScheduleController::class, 'toggleStatus'])
+            ->name('schedules.toggle-status');
     });
 
     // Khusus Kasir

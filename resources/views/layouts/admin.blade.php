@@ -394,10 +394,13 @@
                 Tarif Pay-Per-Class
             </span>
 
-            <span class="nav-link disabled">
+            <a
+                href="{{ route('admin.schedules.index') }}"
+                class="nav-link {{ request()->routeIs('admin.schedules.*') ? 'active' : '' }}"
+            >
                 <span class="nav-icon">▦</span>
                 Jadwal Kelas
-            </span>
+            </a>
 
             <span class="nav-link disabled">
                 <span class="nav-icon">♙</span>
