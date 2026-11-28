@@ -416,10 +416,13 @@
                 Data Member
             </a>
 
-            <span class="nav-link disabled">
+            <a
+                href="{{ route('admin.compensation-rules.index') }}"
+                class="nav-link {{ request()->routeIs('admin.compensation-rules.*') ? 'active' : '' }}"
+            >
                 <span class="nav-icon">◷</span>
-                Honor &amp; Komisi
-            </span>
+                Aturan Honor
+            </a>
 
             <span class="nav-link disabled">
                 <span class="nav-icon">▥</span>

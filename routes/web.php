@@ -6,6 +6,7 @@ use App\Http\Controllers\Kasir\MembershipTransactionController;
 use App\Http\Controllers\Kasir\PayPerClassTransactionController;
 use App\Http\Controllers\Admin\ClassRateController;
 use App\Http\Controllers\Admin\ClassScheduleController;
+use App\Http\Controllers\Admin\InstructorCompensationRuleController;
 use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\MembershipPackageController;
@@ -148,6 +149,22 @@ Route::middleware('auth')->group(function () {
 
         Route::patch('/rates/{rate}/status', [ClassRateController::class, 'toggleStatus'])
             ->name('rates.toggle-status');
+
+        // Kelola Aturan Honor Instruktur
+        Route::get('/compensation-rules', [InstructorCompensationRuleController::class, 'index'])
+            ->name('compensation-rules.index');
+
+        Route::post('/compensation-rules', [InstructorCompensationRuleController::class, 'store'])
+            ->name('compensation-rules.store');
+
+        Route::get('/compensation-rules/{rule}', [InstructorCompensationRuleController::class, 'show'])
+            ->name('compensation-rules.show');
+
+        Route::put('/compensation-rules/{rule}', [InstructorCompensationRuleController::class, 'update'])
+            ->name('compensation-rules.update');
+
+        Route::patch('/compensation-rules/{rule}/status', [InstructorCompensationRuleController::class, 'toggleStatus'])
+            ->name('compensation-rules.toggle-status');
     });
 
     // Khusus Kasir
