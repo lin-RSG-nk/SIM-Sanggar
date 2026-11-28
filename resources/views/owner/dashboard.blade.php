@@ -193,4 +193,39 @@
 
     </section>
 
+    <section class="summary-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px;" aria-label="Ringkasan aktivitas dan pendapatan">
+        <article class="panel summary-card">
+            <div class="summary-header">
+                <span class="summary-label">Pendapatan Lunas Bulan Ini</span>
+                <span class="summary-badge" aria-hidden="true">Rp</span>
+            </div>
+
+            <div class="summary-value" style="font-size: 24px;">
+                Rp {{ number_format($monthPaidRevenue, 0, ',', '.') }}
+            </div>
+
+            <p class="summary-caption">
+                Total transaksi berstatus <code>paid</code> bulan berjalan (setelah diskon).
+                <a href="{{ route('owner.reports.index') }}" style="color:var(--primary); font-weight:700; text-decoration:none; margin-left:4px;">
+                    Lihat Laporan →
+                </a>
+            </p>
+        </article>
+
+        <article class="panel summary-card">
+            <div class="summary-header">
+                <span class="summary-label">Kehadiran Hari Ini</span>
+                <span class="summary-badge" aria-hidden="true">✓</span>
+            </div>
+
+            <div class="summary-value" style="font-size: 24px;">
+                {{ number_format($todayPresentCount, 0, ',', '.') }} peserta
+            </div>
+
+            <p class="summary-caption">
+                Jumlah peserta berstatus hadir (<code>present</code>) pada tanggal {{ \Carbon\Carbon::parse($today)->format('d M Y') }}.
+            </p>
+        </article>
+    </section>
+
 @endsection

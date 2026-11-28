@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
+use App\Models\Attendance;
 use App\Models\Instructor;
 use App\Models\Member;
 use App\Models\Membership;
 use App\Models\StudioClass;
+use App\Models\Transaction;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -16,7 +18,10 @@ class DashboardController extends Controller
      */
     public function index(): View
     {
-        $today = now('Asia/Jakarta')->toDateString();
+        $now = now('Asia/Jakarta');
+        $today = $now->toDateString();
+        $monthStart = $now->copy()->startOfMonth()->startOfDay();
+        $monthEnd = $now->copy()->endOfDay();
 
         $activeMembersCount = Member::where('status', 'active')->count();
         $activeInstructorsCount = Instructor::where('status', 'active')->count();
@@ -26,11 +31,21 @@ class DashboardController extends Controller
             ->whereDate('end_date', '>=', $today)
             ->count();
 
+        $monthPaidRevenue = (float) Transaction::where('status', 'paid')
+            ->whereBetween('transaction_date', [$monthStart, $monthEnd])
+            ->sum('total_amount');
+
+        $todayPresentCount = Attendance::whereDate('attendance_date', $today)
+            ->where('attendance_status', 'present')
+            ->count();
+
         return view('owner.dashboard', compact(
             'activeMembersCount',
             'activeInstructorsCount',
             'activeClassesCount',
             'activeMembershipsCount',
+            'monthPaidRevenue',
+            'todayPresentCount',
             'today',
         ));
     }

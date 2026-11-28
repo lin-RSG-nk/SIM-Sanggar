@@ -296,10 +296,13 @@
                 Dashboard
             </a>
 
-            <span class="nav-link disabled" title="Tahap pengembangan berikutnya">
+            <a
+                href="{{ route('owner.reports.index') }}"
+                class="nav-link {{ request()->routeIs('owner.reports.*') ? 'active' : '' }}"
+            >
                 <span class="nav-icon">▥</span>
                 Laporan
-            </span>
+            </a>
 
             <span class="nav-link disabled" title="Tahap pengembangan berikutnya">
                 <span class="nav-icon">◷</span>

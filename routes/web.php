@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\MembershipPackageController;
 use App\Http\Controllers\Admin\StudioClassController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
+use App\Http\Controllers\Owner\ReportController as OwnerReportController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman utama
@@ -230,6 +231,9 @@ Route::middleware('auth')->group(function () {
         ->group(function () {
             Route::get('/dashboard', [OwnerDashboardController::class, 'index'])
                 ->name('dashboard');
+
+            Route::get('/reports', [OwnerReportController::class, 'index'])
+                ->name('reports.index');
         });
 
     // Logout
