@@ -344,15 +344,21 @@
                 Validasi Member
             </span>
 
-            <span class="nav-link disabled">
+            <a
+                href="{{ route('kasir.transactions.ppc.index') }}"
+                class="nav-link {{ request()->routeIs('kasir.transactions.ppc.*') ? 'active' : '' }}"
+            >
                 <span class="nav-icon">▤</span>
-                Pay-Per-Class
-            </span>
+                Transaksi PPC
+            </a>
 
-            <span class="nav-link disabled">
+            <a
+                href="{{ route('kasir.transactions.membership.index') }}"
+                class="nav-link {{ request()->routeIs('kasir.transactions.membership.*') ? 'active' : '' }}"
+            >
                 <span class="nav-icon">↻</span>
-                Perpanjang Member
-            </span>
+                Transaksi Membership
+            </a>
 
             <a
                 href="{{ route('kasir.attendance.index') }}"

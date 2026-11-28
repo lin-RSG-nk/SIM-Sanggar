@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Kasir\AttendanceController;
 use App\Http\Controllers\Kasir\MemberController as KasirMemberController;
+use App\Http\Controllers\Kasir\MembershipTransactionController;
+use App\Http\Controllers\Kasir\PayPerClassTransactionController;
 use App\Http\Controllers\Admin\ClassRateController;
 use App\Http\Controllers\Admin\ClassScheduleController;
 use App\Http\Controllers\Admin\InstructorController;
@@ -176,6 +178,32 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/members/{member}', [KasirMemberController::class, 'update'])
             ->name('members.update');
+
+        // Transaksi Membership
+        Route::get('/transactions/membership', [MembershipTransactionController::class, 'index'])
+            ->name('transactions.membership.index');
+
+        Route::post('/transactions/membership', [MembershipTransactionController::class, 'store'])
+            ->name('transactions.membership.store');
+
+        Route::get('/transactions/membership/{transaction}', [MembershipTransactionController::class, 'show'])
+            ->name('transactions.membership.show');
+
+        Route::patch('/transactions/membership/{transaction}/confirm', [MembershipTransactionController::class, 'confirmPayment'])
+            ->name('transactions.membership.confirm');
+
+        // Transaksi Pay-Per-Class
+        Route::get('/transactions/ppc', [PayPerClassTransactionController::class, 'index'])
+            ->name('transactions.ppc.index');
+
+        Route::post('/transactions/ppc', [PayPerClassTransactionController::class, 'store'])
+            ->name('transactions.ppc.store');
+
+        Route::get('/transactions/ppc/{transaction}', [PayPerClassTransactionController::class, 'show'])
+            ->name('transactions.ppc.show');
+
+        Route::patch('/transactions/ppc/{transaction}/confirm', [PayPerClassTransactionController::class, 'confirmPayment'])
+            ->name('transactions.ppc.confirm');
     });
 
     // Khusus Owner
