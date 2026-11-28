@@ -384,15 +384,21 @@
                 Instruktur
             </a>
 
-            <span class="nav-link disabled">
+            <a
+                href="{{ route('admin.packages.index') }}"
+                class="nav-link {{ request()->routeIs('admin.packages.*') ? 'active' : '' }}"
+            >
                 <span class="nav-icon">▣</span>
                 Paket Membership
-            </span>
+            </a>
 
-            <span class="nav-link disabled">
+            <a
+                href="{{ route('admin.rates.index') }}"
+                class="nav-link {{ request()->routeIs('admin.rates.*') ? 'active' : '' }}"
+            >
                 <span class="nav-icon">▤</span>
                 Tarif Pay-Per-Class
-            </span>
+            </a>
 
             <a
                 href="{{ route('admin.schedules.index') }}"

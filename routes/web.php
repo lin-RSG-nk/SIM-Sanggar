@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Kasir\AttendanceController;
 use App\Http\Controllers\Kasir\MemberController as KasirMemberController;
+use App\Http\Controllers\Admin\ClassRateController;
 use App\Http\Controllers\Admin\ClassScheduleController;
 use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\MemberController as AdminMemberController;
+use App\Http\Controllers\Admin\MembershipPackageController;
 use App\Http\Controllers\Admin\StudioClassController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
@@ -112,6 +114,38 @@ Route::middleware('auth')->group(function () {
 
         Route::patch('/members/{member}/status', [AdminMemberController::class, 'toggleStatus'])
             ->name('members.toggle-status');
+
+        // Kelola Paket Membership
+        Route::get('/packages', [MembershipPackageController::class, 'index'])
+            ->name('packages.index');
+
+        Route::post('/packages', [MembershipPackageController::class, 'store'])
+            ->name('packages.store');
+
+        Route::get('/packages/{package}', [MembershipPackageController::class, 'show'])
+            ->name('packages.show');
+
+        Route::put('/packages/{package}', [MembershipPackageController::class, 'update'])
+            ->name('packages.update');
+
+        Route::patch('/packages/{package}/status', [MembershipPackageController::class, 'toggleStatus'])
+            ->name('packages.toggle-status');
+
+        // Kelola Tarif Pay-Per-Class
+        Route::get('/rates', [ClassRateController::class, 'index'])
+            ->name('rates.index');
+
+        Route::post('/rates', [ClassRateController::class, 'store'])
+            ->name('rates.store');
+
+        Route::get('/rates/{rate}', [ClassRateController::class, 'show'])
+            ->name('rates.show');
+
+        Route::put('/rates/{rate}', [ClassRateController::class, 'update'])
+            ->name('rates.update');
+
+        Route::patch('/rates/{rate}/status', [ClassRateController::class, 'toggleStatus'])
+            ->name('rates.toggle-status');
     });
 
     // Khusus Kasir

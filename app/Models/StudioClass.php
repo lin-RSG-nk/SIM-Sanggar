@@ -21,4 +21,9 @@ class StudioClass extends Model
     {
         return $this->hasMany(ClassSchedule::class, 'class_id');
     }
+
+    public function rates(): HasMany
+    {
+        return $this->hasMany(ClassRate::class, 'class_id');
+    }
 }
