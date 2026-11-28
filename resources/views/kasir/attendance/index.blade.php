@@ -695,11 +695,15 @@
 
                             </div>
 
-                            @if ($member->memberships->isEmpty())
+                            @php
+                                $memberPpcDetails = ($ppcDetailsByMember ?? collect())->get($member->id, collect());
+                            @endphp
+
+                            @if ($member->memberships->isEmpty() && $memberPpcDetails->isEmpty())
 
                                 <div class="alert alert-error" style="margin:0;">
-                                    Member ini tidak memiliki membership yang
-                                    berlaku pada tanggal sesi yang dipilih.
+                                    Member ini tidak memiliki membership berlaku maupun pembayaran
+                                    Pay-Per-Class yang siap digunakan pada sesi yang dipilih.
                                 </div>
 
                             @else
@@ -711,8 +715,8 @@
                                         <div class="membership-box">
 
                                             <div class="membership-heading">
-                                                Informasi Membership:
-                                                {{ $membership->membership_code }}
+                                                Membership: {{ $membership->membershipPackage?->name ?? 'Paket' }}
+                                                ({{ $membership->membership_code }})
                                             </div>
 
                                             <div class="membership-details">
@@ -777,17 +781,7 @@
 
                                         </div>
 
-                                        @if (
-                                            $membership->total_quota === null
-                                            || $membership->remaining_quota === null
-                                        )
-
-                                            <div class="alert alert-error" style="margin:12px 0 0;">
-                                                Paket unlimited belum diaktifkan
-                                                pada alur absensi versi awal.
-                                            </div>
-
-                                        @elseif ($membership->remaining_quota < 1)
+                                        @if ($membership->total_quota !== null && ($membership->remaining_quota === null || $membership->remaining_quota < 1))
 
                                             <div class="alert alert-error" style="margin:12px 0 0;">
                                                 Kuota membership sudah habis.
@@ -849,12 +843,94 @@
                                                     {{ ! $isToday ? 'disabled' : '' }}
                                                     style="{{ ! $isToday ? 'opacity:.5; cursor:not-allowed;' : '' }}"
                                                 >
-                                                    ✓ Konfirmasi Masuk
+                                                    ✓ Konfirmasi Masuk ({{ $membership->total_quota === null ? 'Unlimited' : 'Membership' }})
                                                 </button>
 
                                             </form>
 
                                         @endif
+
+                                    </div>
+
+                                @endforeach
+
+                                @foreach ($memberPpcDetails as $ppcDetail)
+
+                                    <div class="membership-section">
+
+                                        <div class="membership-box" style="background:#fdf5f6;">
+
+                                            <div class="membership-heading">
+                                                Tiket Pay-Per-Class:
+                                                {{ $ppcDetail->transaction?->transaction_code }}
+                                            </div>
+
+                                            <div class="membership-details">
+
+                                                <div>
+                                                    <div class="detail-label">
+                                                        Status Pembayaran
+                                                    </div>
+                                                    <div class="detail-value">
+                                                        <span class="status-pill status-active">
+                                                            Lunas
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <div class="detail-label">
+                                                        Tarif
+                                                    </div>
+                                                    <div class="detail-value">
+                                                        Rp {{ number_format((float) $ppcDetail->unit_price, 0, ',', '.') }}
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <div class="detail-label">
+                                                        Tanggal Beli
+                                                    </div>
+                                                    <div class="detail-value">
+                                                        {{ $ppcDetail->transaction?->transaction_date?->format('d M Y') }}
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                        <form
+                                            method="POST"
+                                            action="{{ route('kasir.attendance.store') }}"
+                                            class="membership-actions"
+                                            onsubmit="return confirm('Konfirmasi kehadiran PPC {{ $member->name }} untuk sesi {{ $selectedSchedule->studioClass->name }}?')"
+                                        >
+
+                                            @csrf
+
+                                            <input type="hidden" name="member_id" value="{{ $member->id }}">
+                                            <input type="hidden" name="transaction_detail_id" value="{{ $ppcDetail->id }}">
+                                            <input type="hidden" name="schedule_id" value="{{ $selectedSchedule->id }}">
+                                            <input type="hidden" name="attendance_date" value="{{ $date }}">
+
+                                            @if ($isOverCapacity)
+                                                <label class="attendance-confirm">
+                                                    <input type="checkbox" name="allow_over_capacity" value="1" required>
+                                                    Saya mengizinkan peserta masuk meskipun kapasitas penuh.
+                                                </label>
+                                            @endif
+
+                                            <button
+                                                type="submit"
+                                                class="btn btn-primary"
+                                                {{ ! $isToday ? 'disabled' : '' }}
+                                                style="{{ ! $isToday ? 'opacity:.5; cursor:not-allowed;' : '' }}"
+                                            >
+                                                ✓ Konfirmasi Masuk (Pay-Per-Class)
+                                            </button>
+
+                                        </form>
 
                                     </div>
 

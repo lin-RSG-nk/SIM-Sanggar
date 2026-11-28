@@ -7,18 +7,20 @@ use App\Models\Attendance;
 use App\Models\ClassSchedule;
 use App\Models\Member;
 use App\Models\Membership;
+use App\Models\TransactionDetail;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
     /**
-     * Menampilkan jadwal dan pencarian member.
+     * Menampilkan jadwal dan pencarian member beserta sumber pembayaran yang valid.
      */
     public function index(Request $request): View
     {
@@ -66,6 +68,7 @@ class AttendanceController extends Controller
         }
 
         $members = collect();
+        $ppcDetailsByMember = collect();
         $search = trim($validated['q'] ?? '');
 
         // Cari member hanya setelah jadwal dipilih.
@@ -78,7 +81,8 @@ class AttendanceController extends Controller
                 })
                 ->with([
                     'memberships' => function ($query) use ($date) {
-                        $query->where('status', 'active')
+                        $query->with('membershipPackage:id,package_code,name')
+                            ->where('status', 'active')
                             ->whereDate('start_date', '<=', $date)
                             ->whereDate('end_date', '>=', $date)
                             ->orderByDesc('end_date');
@@ -87,12 +91,59 @@ class AttendanceController extends Controller
                 ->orderBy('name')
                 ->limit(20)
                 ->get();
+
+            if ($members->isNotEmpty()) {
+                $memberIds = $members->pluck('id')->all();
+
+                // Ambil detail transaksi PPC lunas yang belum dipakai untuk jadwal terpilih.
+                $ppcDetails = TransactionDetail::query()
+                    ->with([
+                        'transaction:id,transaction_code,member_id,transaction_type,transaction_date,status',
+                        'classRate:id,rate_code,class_id,price,effective_from,effective_until',
+                    ])
+                    ->where('item_type', 'pay_per_class')
+                    ->where('class_schedule_id', $selectedSchedule->id)
+                    ->whereDoesntHave('attendances')
+                    ->whereHas('transaction', function ($query) use ($memberIds) {
+                        $query->whereIn('member_id', $memberIds)
+                            ->where('transaction_type', 'pay_per_class')
+                            ->where('status', 'paid');
+                    })
+                    ->whereHas('classRate', function ($query) use ($selectedSchedule) {
+                        $query->where('class_id', $selectedSchedule->class_id);
+                    })
+                    ->orderByDesc('id')
+                    ->get()
+                    ->filter(function (TransactionDetail $detail) {
+                        $txDate = $detail->transaction?->transaction_date?->toDateString();
+                        $rate = $detail->classRate;
+
+                        if (! $txDate || ! $rate) {
+                            return false;
+                        }
+
+                        if ($txDate < $rate->effective_from->toDateString()) {
+                            return false;
+                        }
+
+                        if ($rate->effective_until !== null && $txDate > $rate->effective_until->toDateString()) {
+                            return false;
+                        }
+
+                        return true;
+                    });
+
+                $ppcDetailsByMember = $ppcDetails->groupBy(
+                    fn (TransactionDetail $detail) => $detail->transaction->member_id
+                );
+            }
         }
 
         return view('kasir.attendance.index', [
             'schedules' => $schedules,
             'selectedSchedule' => $selectedSchedule,
             'members' => $members,
+            'ppcDetailsByMember' => $ppcDetailsByMember,
             'search' => $search,
             'date' => $date,
             'isToday' => $date === today()->toDateString(),
@@ -100,19 +151,31 @@ class AttendanceController extends Controller
     }
 
     /**
-     * Mencatat kehadiran menggunakan membership terbatas.
+     * Mencatat kehadiran menggunakan membership (terbatas / unlimited) atau Pay-Per-Class.
      */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'member_id' => ['required', 'integer', 'exists:members,id'],
-            'membership_id' => ['required', 'integer', 'exists:memberships,id'],
+            'membership_id' => ['nullable', 'integer', 'exists:memberships,id'],
+            'transaction_detail_id' => ['nullable', 'integer', 'exists:transaction_details,id'],
             'schedule_id' => ['required', 'integer', 'exists:class_schedules,id'],
             'attendance_date' => ['required', 'date_format:Y-m-d'],
+            'attendance_status' => ['nullable', Rule::in(['present', 'excused'])],
             'allow_over_capacity' => ['nullable', 'boolean'],
         ]);
 
+        $hasMembership = ! empty($validated['membership_id']);
+        $hasPpc = ! empty($validated['transaction_detail_id']);
+
+        if ($hasMembership === $hasPpc) {
+            throw ValidationException::withMessages([
+                'attendance' => 'Pilih tepat satu sumber pembayaran (Membership atau Pay-Per-Class).',
+            ]);
+        }
+
         $date = $validated['attendance_date'];
+        $attendanceStatus = $validated['attendance_status'] ?? 'present';
 
         // Absensi hanya boleh dicatat untuk tanggal hari ini.
         if ($date !== today()->toDateString()) {
@@ -122,7 +185,7 @@ class AttendanceController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($validated, $date, $request) {
+            DB::transaction(function () use ($validated, $date, $attendanceStatus, $hasMembership, $request) {
 
                 // Kunci jadwal agar pemeriksaan kapasitas lebih aman.
                 $schedule = ClassSchedule::query()
@@ -164,40 +227,99 @@ class AttendanceController extends Controller
                     ]);
                 }
 
-                // Membership harus dimiliki oleh member yang dipilih.
-                $membership = Membership::query()
-                    ->whereKey($validated['membership_id'])
-                    ->where('member_id', $member->id)
-                    ->lockForUpdate()
-                    ->first();
+                $membershipId = null;
+                $transactionDetailId = null;
 
-                if (! $membership || $membership->status !== 'active') {
-                    throw ValidationException::withMessages([
-                        'attendance' => 'Membership tidak aktif atau bukan milik member tersebut.',
-                    ]);
-                }
+                if ($hasMembership) {
+                    $membership = Membership::query()
+                        ->whereKey($validated['membership_id'])
+                        ->where('member_id', $member->id)
+                        ->lockForUpdate()
+                        ->first();
 
-                if ($date < $membership->start_date->toDateString()
-                    || $date > $membership->end_date->toDateString()) {
-                    throw ValidationException::withMessages([
-                        'attendance' => 'Membership belum berlaku atau sudah kedaluwarsa.',
-                    ]);
-                }
+                    if (! $membership || $membership->status !== 'active') {
+                        throw ValidationException::withMessages([
+                            'attendance' => 'Membership tidak aktif atau bukan milik member tersebut.',
+                        ]);
+                    }
 
-                // Versi awal hanya memproses membership dengan kuota terbatas.
-                if (
-                    $membership->total_quota === null
-                    || $membership->remaining_quota === null
-                ) {
-                    throw ValidationException::withMessages([
-                        'attendance' => 'Membership unlimited belum tersedia pada versi awal absensi.',
-                    ]);
-                }
+                    if ($date < $membership->start_date->toDateString()
+                        || $date > $membership->end_date->toDateString()) {
+                        throw ValidationException::withMessages([
+                            'attendance' => 'Membership belum berlaku atau sudah kedaluwarsa.',
+                        ]);
+                    }
 
-                if ($membership->remaining_quota < 1) {
-                    throw ValidationException::withMessages([
-                        'attendance' => 'Kuota membership sudah habis.',
-                    ]);
+                    // Untuk membership terbatas, pastikan kuota tersisa masih ada.
+                    // Untuk unlimited (total_quota === null), tidak ada pengurangan kuota.
+                    if ($membership->total_quota !== null) {
+                        if ($membership->remaining_quota === null || $membership->remaining_quota < 1) {
+                            throw ValidationException::withMessages([
+                                'attendance' => 'Kuota membership sudah habis.',
+                            ]);
+                        }
+                    }
+
+                    $membershipId = $membership->id;
+                } else {
+                    // Validasi sumber pembayaran Pay-Per-Class.
+                    $detail = TransactionDetail::query()
+                        ->with(['transaction', 'classRate'])
+                        ->whereKey($validated['transaction_detail_id'])
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (
+                        ! $detail
+                        || $detail->item_type !== 'pay_per_class'
+                        || ! $detail->transaction
+                        || $detail->transaction->transaction_type !== 'pay_per_class'
+                        || (int) $detail->transaction->member_id !== (int) $member->id
+                    ) {
+                        throw ValidationException::withMessages([
+                            'attendance' => 'Detail pembayaran Pay-Per-Class tidak valid atau bukan milik member tersebut.',
+                        ]);
+                    }
+
+                    if ($detail->transaction->status !== 'paid') {
+                        throw ValidationException::withMessages([
+                            'attendance' => 'Pembayaran Pay-Per-Class belum berstatus lunas.',
+                        ]);
+                    }
+
+                    if ((int) $detail->class_schedule_id !== (int) $schedule->id) {
+                        throw ValidationException::withMessages([
+                            'attendance' => 'Pembayaran Pay-Per-Class tidak sesuai dengan jadwal kelas yang dipilih.',
+                        ]);
+                    }
+
+                    $txDate = $detail->transaction->transaction_date?->toDateString();
+                    $rate = $detail->classRate;
+
+                    if (
+                        ! $rate
+                        || (int) $rate->class_id !== (int) $schedule->class_id
+                        || ! $txDate
+                        || $txDate < $rate->effective_from->toDateString()
+                        || ($rate->effective_until !== null && $txDate > $rate->effective_until->toDateString())
+                    ) {
+                        throw ValidationException::withMessages([
+                            'attendance' => 'Tarif Pay-Per-Class tidak sesuai atau tidak berlaku pada tanggal transaksi.',
+                        ]);
+                    }
+
+                    // Pastikan detail transaksi PPC hanya dipakai satu kali.
+                    $alreadyUsed = Attendance::query()
+                        ->where('transaction_detail_id', $detail->id)
+                        ->exists();
+
+                    if ($alreadyUsed) {
+                        throw ValidationException::withMessages([
+                            'attendance' => 'Pembayaran Pay-Per-Class ini sudah pernah digunakan untuk absensi.',
+                        ]);
+                    }
+
+                    $transactionDetailId = $detail->id;
                 }
 
                 // Cegah absensi ganda pada jadwal dan tanggal yang sama.
@@ -220,7 +342,8 @@ class AttendanceController extends Controller
                     ->where('attendance_status', 'present')
                     ->count();
 
-                $overCapacity = $presentCount >= $schedule->capacity;
+                $overCapacity = $attendanceStatus === 'present'
+                    && $presentCount >= $schedule->capacity;
 
                 if (
                     $overCapacity
@@ -236,15 +359,15 @@ class AttendanceController extends Controller
                         . $request->user()->name
                     : null;
 
-                // Trigger database akan mengurangi kuota.
+                // Trigger database menangani validasi dan pengurangan kuota (jika terbatas).
                 Attendance::create([
                     'member_id' => $member->id,
                     'class_schedule_id' => $schedule->id,
-                    'membership_id' => $membership->id,
-                    'transaction_detail_id' => null,
+                    'membership_id' => $membershipId,
+                    'transaction_detail_id' => $transactionDetailId,
                     'recorded_by' => $request->user()->id,
                     'attendance_date' => $date,
-                    'attendance_status' => 'present',
+                    'attendance_status' => $attendanceStatus,
                     'check_in_method' => 'manual',
                     'check_in_at' => now(),
                     'notes' => $notes,
@@ -255,7 +378,7 @@ class AttendanceController extends Controller
 
             return back()
                 ->withErrors([
-                    'attendance' => 'Database menolak pencatatan absensi. Periksa kembali status membership, kuota, dan kemungkinan absensi ganda.',
+                    'attendance' => 'Database menolak pencatatan absensi. Periksa kembali status pembayaran, kuota, dan kemungkinan absensi ganda.',
                 ])
                 ->withInput();
         }
