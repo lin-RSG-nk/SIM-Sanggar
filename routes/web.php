@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Kasir\AttendanceController;
+use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\StudioClassController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman utama
@@ -59,6 +61,22 @@ Route::middleware('auth')->group(function () {
 
         Route::patch('/classes/{studioClass}/status', [StudioClassController::class, 'toggleStatus'])
             ->name('classes.toggle-status');
+
+        // Kelola Data Instruktur
+        Route::get('/instructors', [InstructorController::class, 'index'])
+            ->name('instructors.index');
+
+        Route::post('/instructors', [InstructorController::class, 'store'])
+            ->name('instructors.store');
+
+        Route::get('/instructors/{instructor}', [InstructorController::class, 'show'])
+            ->name('instructors.show');
+
+        Route::put('/instructors/{instructor}', [InstructorController::class, 'update'])
+            ->name('instructors.update');
+
+        Route::patch('/instructors/{instructor}/status', [InstructorController::class, 'toggleStatus'])
+            ->name('instructors.toggle-status');
     });
 
     // Khusus Kasir
@@ -83,9 +101,8 @@ Route::middleware('auth')->group(function () {
         ->prefix('owner')
         ->name('owner.')
         ->group(function () {
-            Route::get('/dashboard', function () {
-                return view('dashboard');
-            })->name('dashboard');
+            Route::get('/dashboard', [OwnerDashboardController::class, 'index'])
+                ->name('dashboard');
         });
 
     // Logout

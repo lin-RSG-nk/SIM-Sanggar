@@ -376,10 +376,13 @@
                 Kelas Senam
             </a>
 
-            <span class="nav-link disabled">
+            <a
+                href="{{ route('admin.instructors.index') }}"
+                class="nav-link {{ request()->routeIs('admin.instructors.*') ? 'active' : '' }}"
+            >
                 <span class="nav-icon">♧</span>
                 Instruktur
-            </span>
+            </a>
 
             <span class="nav-link disabled">
                 <span class="nav-icon">▣</span>
