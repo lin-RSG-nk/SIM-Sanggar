@@ -8,6 +8,7 @@ use App\Models\ClassSchedule;
 use App\Models\Member;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
+use App\Support\MemberDuplicateChecker;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -146,6 +147,27 @@ class PayPerClassTransactionController extends Controller
             'payment_method.in' => 'Metode pembayaran harus Tunai atau Transfer Bank.',
             'payment_action.required' => 'Status pembayaran wajib dipilih.',
         ]);
+
+        if ($validated['member_mode'] === 'new') {
+            $candidates = MemberDuplicateChecker::checkConfirmationRequired(
+                $request,
+                $validated['new_member_name'],
+                $validated['new_member_phone'] ?? null,
+                'kasir.transactions.ppc.store'
+            );
+
+            if ($candidates !== []) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['duplicate_member' => 'Ditemukan profil member dengan nomor telepon yang sama. Gunakan member terdaftar atau centang konfirmasi jika memang member berbeda.'])
+                    ->with('duplicate_candidates', $candidates)
+                    ->with('duplicate_check_token', MemberDuplicateChecker::makeSignature(
+                        $validated['new_member_name'],
+                        $validated['new_member_phone'] ?? null,
+                        'kasir.transactions.ppc.store'
+                    ));
+            }
+        }
 
         $error = null;
         $transaction = null;

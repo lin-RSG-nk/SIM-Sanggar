@@ -274,7 +274,7 @@
         </div>
     @endif
 
-    @if ($errors->any())
+    @if ($errors->any() && ! session('duplicate_candidates'))
         <div class="alert alert-error">
             @if ($errors->has('transaction'))
                 {{ $errors->first('transaction') }}
@@ -283,6 +283,11 @@
             @endif
         </div>
     @endif
+
+    @include('members._duplicate_warning', [
+        'profileRoutePrefix' => 'kasir.members',
+        'allowSelectExisting' => true,
+    ])
 
     <div class="tx-toolbar">
         <a href="#ppc-tx-form" class="btn btn-primary">
@@ -626,6 +631,18 @@
                     >{{ old('notes') }}</textarea>
                 </div>
 
+                @if (session('duplicate_candidates') && session('duplicate_check_token'))
+                    <div style="margin-bottom: 14px; padding: 12px; border: 1px solid #e6cd91; border-radius: 9px; background: #fff9ec;">
+                        <input type="hidden" name="duplicate_check_token" value="{{ session('duplicate_check_token') }}">
+                        <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: #241A1D; cursor: pointer;">
+                            <input type="checkbox" name="confirm_new_member" value="1" style="margin-top: 2px;">
+                            <span>
+                                <strong>Konfirmasi Member Baru:</strong> Saya sudah memeriksa kandidat di atas dan memastikan ini member berbeda, tetap buat profil baru.
+                            </span>
+                        </label>
+                    </div>
+                @endif
+
                 <div class="form-buttons">
                     <button type="submit" class="btn btn-primary">
                         ✓ Proses Transaksi PPC
@@ -678,6 +695,17 @@
             modeSelect.addEventListener('change', syncMemberMode);
             syncMemberMode();
         }
+        document.querySelectorAll('.btn-use-existing-member').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const memberSelect = document.getElementById('member_id');
+                if (modeSelect && memberSelect) {
+                    modeSelect.value = 'existing';
+                    syncMemberMode();
+                    memberSelect.value = btn.dataset.memberId;
+                    memberSelect.focus();
+                }
+            });
+        });
         if (schedSelect && discountInput) {
             schedSelect.addEventListener('change', updatePreview);
             discountInput.addEventListener('input', updatePreview);

@@ -8,6 +8,7 @@ use App\Models\Membership;
 use App\Models\MembershipPackage;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
+use App\Support\MemberDuplicateChecker;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -114,6 +115,27 @@ class MembershipTransactionController extends Controller
             'payment_method.in' => 'Metode pembayaran harus Tunai atau Transfer Bank.',
             'payment_action.required' => 'Status pembayaran wajib dipilih.',
         ]);
+
+        if ($validated['member_mode'] === 'new') {
+            $candidates = MemberDuplicateChecker::checkConfirmationRequired(
+                $request,
+                $validated['new_member_name'],
+                $validated['new_member_phone'] ?? null,
+                'kasir.transactions.membership.store'
+            );
+
+            if ($candidates !== []) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['duplicate_member' => 'Ditemukan profil member dengan nomor telepon yang sama. Gunakan member terdaftar atau centang konfirmasi jika memang member berbeda.'])
+                    ->with('duplicate_candidates', $candidates)
+                    ->with('duplicate_check_token', MemberDuplicateChecker::makeSignature(
+                        $validated['new_member_name'],
+                        $validated['new_member_phone'] ?? null,
+                        'kasir.transactions.membership.store'
+                    ));
+            }
+        }
 
         $error = null;
         $transaction = null;

@@ -258,11 +258,16 @@
     </div>
 @endif
 
-@if ($errors->any())
+@if ($errors->any() && ! session('duplicate_candidates'))
     <div class="alert alert-error">
         Terdapat kesalahan pada formulir. Periksa kembali data yang dimasukkan.
     </div>
 @endif
+
+@include('members._duplicate_warning', [
+    'profileRoutePrefix' => $routePrefix,
+    'allowSelectExisting' => false,
+])
 
 <div class="member-toolbar">
     <a href="#member-form" class="btn btn-primary">
@@ -523,6 +528,18 @@
                 ⚠ Pastikan member belum terdaftar sebelumnya agar tidak terjadi profil ganda.
                 Kode member dibuat otomatis oleh sistem.
             </div>
+
+            @if (session('duplicate_candidates') && session('duplicate_check_token'))
+                <div style="margin-top: 12px; padding: 12px; border: 1px solid #e6cd91; border-radius: 9px; background: #fff9ec;">
+                    <input type="hidden" name="duplicate_check_token" value="{{ session('duplicate_check_token') }}">
+                    <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: #241A1D; cursor: pointer;">
+                        <input type="checkbox" name="confirm_new_member" value="1" style="margin-top: 2px;">
+                        <span>
+                            <strong>Konfirmasi Pembuatan Baru:</strong> Saya sudah memeriksa daftar kandidat di atas dan memastikan ini adalah member berbeda (misalnya anggota keluarga).
+                        </span>
+                    </label>
+                </div>
+            @endif
 
             <div class="form-buttons">
                 <button type="submit" class="btn btn-primary">

@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\ManagesMembers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MemberRequest;
 use App\Models\Member;
+use App\Support\MemberDuplicateChecker;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -27,6 +28,27 @@ class MemberController extends Controller
      */
     public function store(MemberRequest $request): RedirectResponse
     {
+        $validated = $request->validated();
+        $candidates = MemberDuplicateChecker::checkConfirmationRequired(
+            $request,
+            $validated['name'],
+            $validated['phone'] ?? null,
+            'kasir.members.store'
+        );
+
+        if ($candidates !== []) {
+            return redirect()
+                ->route('kasir.members.index')
+                ->withInput()
+                ->withErrors(['duplicate_member' => 'Ditemukan profil member dengan nomor telepon yang sama. Periksa kandidat di bawah sebelum membuat profil baru.'])
+                ->with('duplicate_candidates', $candidates)
+                ->with('duplicate_check_token', MemberDuplicateChecker::makeSignature(
+                    $validated['name'],
+                    $validated['phone'] ?? null,
+                    'kasir.members.store'
+                ));
+        }
+
         $member = $this->createMember($request);
 
         return redirect()
