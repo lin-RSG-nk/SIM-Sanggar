@@ -258,6 +258,58 @@
         line-height: 1.5;
     }
 
+    .blocking-panel {
+        margin-bottom: 18px;
+        padding: 18px 20px;
+        border: 1px solid #f2b8be;
+        border-left: 4px solid #8A0014;
+        border-radius: 12px;
+        background: #fff5f6;
+    }
+
+    .blocking-title {
+        margin: 0 0 8px;
+        color: #8A0014;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .blocking-summary {
+        margin: 0 0 14px;
+        color: #241A1D;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .blocking-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        text-align: left;
+        background: #FFFFFF;
+        border-radius: 9px;
+        overflow: hidden;
+    }
+
+    .blocking-table th {
+        padding: 10px 12px;
+        background: #FCE8EB;
+        color: #8A0014;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .blocking-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #E2E5EA;
+        vertical-align: middle;
+    }
+
+    .blocking-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
     @media (max-width: 1050px) {
         .class-layout {
             grid-template-columns: minmax(0, 1fr);
@@ -291,10 +343,66 @@
     @endif
 
     {{-- Notifikasi kegagalan --}}
-    @if ($errors->any())
+    @if ($errors->any() && ! session('blocking_schedules'))
         <div class="alert alert-error">
-            Terdapat kesalahan pada formulir. Periksa kembali data yang dimasukkan.
+            @if ($errors->has('status'))
+                {{ $errors->first('status') }}
+            @else
+                Terdapat kesalahan pada formulir. Periksa kembali data yang dimasukkan.
+            @endif
         </div>
+    @endif
+
+    {{-- Panel daftar jadwal aktif yang menghalangi penonaktifan kelas --}}
+    @if (session('blocking_schedules'))
+        @php
+            $blockingSchedules = session('blocking_schedules');
+            $blockingClassName = session('blocking_class_name', 'Kelas terpilih');
+        @endphp
+
+        <section class="blocking-panel" role="alert">
+            <h2 class="blocking-title">
+                ⚠ Kelas "{{ $blockingClassName }}" Tidak Dapat Dinonaktifkan
+            </h2>
+
+            <p class="blocking-summary">
+                {{ $errors->first('status') ?: 'Kelas ini tidak dapat dinonaktifkan karena masih memiliki jadwal kelas aktif.' }}
+                Terdapat <strong>{{ count($blockingSchedules) }}</strong> jadwal aktif yang harus dinonaktifkan terlebih dahulu:
+            </p>
+
+            <div class="table-wrapper">
+                <table class="blocking-table">
+                    <thead>
+                        <tr>
+                            <th>Hari</th>
+                            <th>Jam</th>
+                            <th>Instruktur</th>
+                            <th>Lokasi</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach ($blockingSchedules as $blocking)
+                            <tr>
+                                <td><strong>{{ $blocking['day_name'] }}</strong></td>
+                                <td>{{ $blocking['start_time'] }} – {{ $blocking['end_time'] }}</td>
+                                <td>{{ $blocking['instructor_name'] }}</td>
+                                <td>{{ $blocking['location'] ?: '—' }}</td>
+                                <td>
+                                    <a
+                                        href="{{ route('admin.schedules.show', $blocking['id']) }}"
+                                        class="action-link action-edit"
+                                    >
+                                        Buka Jadwal →
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
     @endif
 
     <div class="class-toolbar">

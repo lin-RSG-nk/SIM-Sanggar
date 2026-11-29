@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClassSchedule;
 use App\Models\StudioClass;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,16 @@ use Illuminate\View\View;
 
 class StudioClassController extends Controller
 {
+    private const DAY_NAMES = [
+        1 => 'Senin',
+        2 => 'Selasa',
+        3 => 'Rabu',
+        4 => 'Kamis',
+        5 => 'Jumat',
+        6 => 'Sabtu',
+        7 => 'Minggu',
+    ];
+
     /**
      * Menampilkan daftar kelas.
      */
@@ -126,18 +137,84 @@ class StudioClassController extends Controller
     }
 
     /**
-     * Mengaktifkan atau menonaktifkan kelas.
+     * Mengaktifkan atau menonaktifkan kelas secara atomik.
+     * Menolak penonaktifan jika masih ada jadwal kelas aktif.
      */
     public function toggleStatus(
         StudioClass $studioClass
     ): RedirectResponse {
-        $studioClass->update([
-            'status' => $studioClass->status === 'active'
-                ? 'inactive'
-                : 'active',
-        ]);
+        $blockingSchedules = [];
+        $className = $studioClass->name;
+        $newStatus = $studioClass->status;
 
-        $message = $studioClass->status === 'active'
+        DB::transaction(function () use ($studioClass, &$blockingSchedules, &$className, &$newStatus) {
+            // Kunci record kelas agar konsisten dengan locking pada ClassScheduleController::store/update.
+            $lockedClass = StudioClass::query()
+                ->whereKey($studioClass->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $className = $lockedClass->name;
+
+            if ($lockedClass->status === 'active') {
+                $activeSchedules = ClassSchedule::query()
+                    ->with('instructor:id,name,status')
+                    ->where('class_id', $lockedClass->id)
+                    ->where('status', 'active')
+                    ->orderBy('day_of_week')
+                    ->orderBy('start_time')
+                    ->get([
+                        'id',
+                        'class_id',
+                        'instructor_id',
+                        'day_of_week',
+                        'start_time',
+                        'end_time',
+                        'location',
+                        'status',
+                    ]);
+
+                if ($activeSchedules->isNotEmpty()) {
+                    $blockingSchedules = $activeSchedules
+                        ->map(function (ClassSchedule $schedule): array {
+                            return [
+                                'id' => $schedule->id,
+                                'day_of_week' => (int) $schedule->day_of_week,
+                                'day_name' => self::DAY_NAMES[(int) $schedule->day_of_week] ?? '-',
+                                'start_time' => substr((string) $schedule->start_time, 0, 5),
+                                'end_time' => substr((string) $schedule->end_time, 0, 5),
+                                'instructor_name' => $schedule->instructor?->name ?? 'Instruktur tidak ditemukan',
+                                'location' => $schedule->location,
+                            ];
+                        })
+                        ->all();
+
+                    return;
+                }
+            }
+
+            $newStatus = $lockedClass->status === 'active'
+                ? 'inactive'
+                : 'active';
+
+            $lockedClass->update([
+                'status' => $newStatus,
+            ]);
+        });
+
+        if ($blockingSchedules !== []) {
+            return redirect()
+                ->route('admin.classes.index')
+                ->withErrors([
+                    'status' => 'Kelas "' . $className . '" tidak dapat dinonaktifkan karena masih memiliki '
+                        . count($blockingSchedules)
+                        . ' jadwal kelas aktif. Nonaktifkan seluruh jadwal terkait terlebih dahulu.',
+                ])
+                ->with('blocking_schedules', $blockingSchedules)
+                ->with('blocking_class_name', $className);
+        }
+
+        $message = $newStatus === 'active'
             ? 'Kelas berhasil diaktifkan kembali.'
             : 'Kelas berhasil dinonaktifkan.';
 
