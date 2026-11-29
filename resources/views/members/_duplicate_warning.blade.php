@@ -18,8 +18,8 @@
             {{ $errors->first('duplicate_member') ?: 'Nomor telepon yang dimasukkan cocok dengan member berikut. Periksa daftar di bawah sebelum membuat profil baru.' }}
         </p>
 
-        <div style="width: 100%; overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 12px; background: #FFFFFF; border-radius: 8px; overflow: hidden;">
+        <div style="width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+            <table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 12px; background: #FFFFFF; border-radius: 8px; overflow: hidden;">
                 <thead>
                     <tr>
                         <th style="padding: 9px 10px; background: #FCE8EB; color: #8A0014; text-align: left; font-size: 11px;">Kode Member</th>

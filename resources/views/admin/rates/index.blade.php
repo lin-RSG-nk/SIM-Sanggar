@@ -16,8 +16,9 @@
     }
 
     .filter-panel {
-        padding: 16px;
-        margin-bottom: 16px;
+        padding: 0 0 16px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid #E2E5EA;
     }
 
     .filter-grid {
@@ -30,17 +31,20 @@
     .rate-layout {
         display: grid;
         grid-template-columns: minmax(0, 1.6fr) minmax(290px, .9fr);
-        gap: 16px;
+        gap: 20px;
         align-items: start;
     }
 
     .table-panel {
-        padding: 16px;
+        padding: 18px;
         min-width: 0;
     }
 
     .form-panel {
         padding: 20px;
+        border: 1px solid #E2E5EA;
+        border-radius: 14px;
+        background: #FFFFFF;
     }
 
     .panel-title {
@@ -52,7 +56,9 @@
 
     .table-wrapper {
         width: 100%;
+        max-width: 100%;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .rate-table {
@@ -202,10 +208,16 @@
     }
 
     .empty-state {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
         padding: 32px 15px;
         text-align: center;
         color: #6B6670;
         font-size: 12px;
+        line-height: 1.6;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
     .pagination-area {
@@ -246,13 +258,19 @@
         }
     }
 
+    @media (max-width: 850px) {
+        .rate-table {
+            min-width: 640px;
+        }
+
+        .rate-table:has(.empty-state) {
+            min-width: 100%;
+        }
+    }
+
     @media (max-width: 560px) {
         .form-row-2 {
             grid-template-columns: minmax(0, 1fr);
-        }
-
-        .rate-table {
-            min-width: 640px;
         }
     }
 </style>
@@ -283,7 +301,7 @@
     </div>
 
     {{-- Filter tarif --}}
-    <section class="panel filter-panel">
+    <section class="filter-panel">
         <form method="GET" action="{{ route('admin.rates.index') }}" class="filter-grid">
             <div>
                 <label for="filter-class" class="form-label">Kelas</label>
@@ -412,7 +430,7 @@
         </section>
 
         {{-- Form tambah tarif --}}
-        <section class="panel form-panel" id="rate-form">
+        <section class="form-panel" id="rate-form">
             <h2 class="panel-title">Tambah Tarif Baru</h2>
 
             <form method="POST" action="{{ route('admin.rates.store') }}">

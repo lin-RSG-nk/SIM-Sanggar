@@ -32,6 +32,13 @@
         padding: 20px;
     }
 
+    .section-flat {
+        padding: 20px;
+        border: 1px solid #E2E5EA;
+        border-radius: 14px;
+        background: #FFFFFF;
+    }
+
     .section-header {
         display: flex;
         justify-content: space-between;
@@ -137,7 +144,9 @@
 
     .table-wrapper {
         width: 100%;
+        max-width: 100%;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .data-table {
@@ -256,11 +265,16 @@
     }
 
     .empty-state {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
         padding: 28px 15px;
         text-align: center;
         color: #6B6670;
         font-size: 12px;
         line-height: 1.6;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
     @media (max-width: 900px) {
@@ -277,6 +291,10 @@
 
         .data-table {
             min-width: 620px;
+        }
+
+        .data-table:has(.empty-state) {
+            min-width: 100%;
         }
     }
 </style>
@@ -479,7 +497,7 @@
 
         {{-- Form edit inline (?edit=1 atau saat validasi gagal) --}}
         @if ($isEditing)
-            <section class="panel section-panel" id="edit-form">
+            <section class="section-flat" id="edit-form">
                 <div class="section-header">
                     <div>
                         <h2 class="section-title">Ubah Data Instruktur</h2>
@@ -646,7 +664,7 @@
         @endif
 
         {{-- Seksi 2: Daftar jadwal kelas terkait (read-only) --}}
-        <section class="panel section-panel">
+        <section class="section-flat">
             <div class="section-header">
                 <div>
                     <h2 class="section-title">Jadwal Kelas Terkait</h2>

@@ -8,8 +8,17 @@
 @push('styles')
 <style>
     .filter-panel {
-        padding: 18px;
+        padding: 0 0 16px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid #E2E5EA;
+    }
+
+    .capacity-strip {
+        padding: 14px 16px;
         margin-bottom: 16px;
+        border: 1px solid #E2E5EA;
+        border-radius: 12px;
+        background: #FFFFFF;
     }
 
     .filter-form {
@@ -96,8 +105,9 @@
     }
 
     .search-panel {
-        padding: 18px;
-        margin-bottom: 16px;
+        padding: 0 0 16px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid #E2E5EA;
     }
 
     .search-form {
@@ -267,11 +277,19 @@
     }
 
     .empty-state {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
         padding: 30px 15px;
-        color: #879397;
+        border: 1px dashed #C0C5CD;
+        border-radius: 12px;
+        background: #FFFFFF;
+        color: #6B6670;
         text-align: center;
         font-size: 12px;
         line-height: 1.6;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
     .error-text {
@@ -416,7 +434,7 @@
     @endif
 
     {{-- Filter tanggal --}}
-    <section class="panel filter-panel">
+    <section class="filter-panel">
 
         <form
             method="GET"
@@ -450,7 +468,7 @@
    {{-- Daftar seluruh sesi kelas --}}
     @if ($schedules->isEmpty())
 
-        <section class="panel empty-state">
+        <section class="empty-state">
             <strong>Tidak ada jadwal kelas aktif.</strong>
             <br>
             Tidak ditemukan jadwal rutin untuk tanggal
@@ -583,7 +601,7 @@
                 $selectedSchedule->present_count >= $selectedSchedule->capacity;
         @endphp
 
-        <section class="panel filter-panel">
+        <section class="capacity-strip">
 
             <div class="membership-details">
 
@@ -622,7 +640,7 @@
         </section>
 
         {{-- Pencarian member --}}
-        <section class="panel search-panel">
+        <section class="search-panel">
 
             <form
                 method="GET"
@@ -654,7 +672,7 @@
 
             @if ($members->isEmpty())
 
-                <section class="panel empty-state">
+                <section class="empty-state">
                     Member tidak ditemukan atau statusnya tidak aktif.
                 </section>
 
@@ -948,7 +966,7 @@
 
         @else
 
-            <section class="panel empty-state">
+            <section class="empty-state">
                 Masukkan nama atau kode member untuk memeriksa
                 membership dan mencatat kehadiran.
             </section>

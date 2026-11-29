@@ -7,14 +7,17 @@
 @push('styles')
 <style>
     .welcome-panel {
-        padding: 20px 22px;
+        padding: 14px 18px;
         margin-bottom: 18px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 14px;
         flex-wrap: wrap;
+        background: #FFFFFF;
+        border: 1px solid #E2E5EA;
         border-left: 4px solid var(--primary);
+        border-radius: 10px;
     }
 
     .welcome-title {
@@ -114,7 +117,7 @@
 
 @section('content')
 
-    <section class="panel welcome-panel">
+    <section class="welcome-panel">
         <div>
             <h2 class="welcome-title">
                 Selamat datang, {{ auth()->user()->name }}

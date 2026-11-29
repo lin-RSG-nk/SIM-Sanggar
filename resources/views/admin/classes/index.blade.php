@@ -17,17 +17,20 @@
     .class-layout {
         display: grid;
         grid-template-columns: minmax(0, 1.55fr) minmax(280px, .9fr);
-        gap: 16px;
+        gap: 20px;
         align-items: start;
     }
 
     .table-panel {
-        padding: 16px;
+        padding: 18px;
         min-width: 0;
     }
 
     .form-panel {
         padding: 20px;
+        border: 1px solid #E2E5EA;
+        border-radius: 14px;
+        background: #FFFFFF;
     }
 
     .panel-title {
@@ -38,7 +41,9 @@
 
     .table-wrapper {
         width: 100%;
+        max-width: 100%;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .class-table {
@@ -210,10 +215,16 @@
     }
 
     .empty-state {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
         padding: 35px 15px;
         text-align: center;
         color: #6B6670;
         font-size: 12px;
+        line-height: 1.6;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
     .pagination-area {
@@ -320,11 +331,21 @@
         }
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 850px) {
         .class-table {
             min-width: 650px;
         }
 
+        .class-table:has(.empty-state) {
+            min-width: 100%;
+        }
+
+        .blocking-table {
+            min-width: 580px;
+        }
+    }
+
+    @media (max-width: 560px) {
         .pagination-area {
             align-items: flex-start;
             flex-direction: column;
@@ -559,7 +580,7 @@
         </section>
 
         {{-- Form tambah atau ubah --}}
-        <section class="panel form-panel" id="class-form">
+        <section class="form-panel" id="class-form">
 
             <h2 class="panel-title">
                 {{ $editClass ? 'Ubah Data Kelas' : 'Form Kelas' }}

@@ -25,6 +25,13 @@
         padding: 20px;
     }
 
+    .section-flat {
+        padding: 20px;
+        border: 1px solid #E2E5EA;
+        border-radius: 14px;
+        background: #FFFFFF;
+    }
+
     .section-header {
         display: flex;
         justify-content: space-between;
@@ -106,7 +113,9 @@
 
     .table-wrapper {
         width: 100%;
+        max-width: 100%;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .data-table {
@@ -152,6 +161,10 @@
     @media (max-width: 650px) {
         .info-grid {
             grid-template-columns: minmax(0, 1fr);
+        }
+
+        .data-table {
+            min-width: 520px;
         }
     }
 
@@ -285,7 +298,7 @@
         </section>
 
         {{-- Detail Paket --}}
-        <section class="panel section-panel">
+        <section class="section-flat">
             <div class="section-header">
                 <div>
                     <h2 class="section-title">Rincian Item Paket</h2>
@@ -322,7 +335,7 @@
         </section>
 
         {{-- Membership yang diterbitkan --}}
-        <section class="panel section-panel">
+        <section class="section-flat">
             <div class="section-header">
                 <div>
                     <h2 class="section-title">Membership yang Diterbitkan</h2>

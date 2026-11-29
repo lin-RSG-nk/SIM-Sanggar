@@ -25,6 +25,13 @@
         padding: 20px;
     }
 
+    .section-flat {
+        padding: 20px;
+        border: 1px solid #E2E5EA;
+        border-radius: 14px;
+        background: #FFFFFF;
+    }
+
     .section-header {
         display: flex;
         justify-content: space-between;
@@ -236,7 +243,7 @@
         </section>
 
         @if ($isEditing)
-            <section class="panel section-panel" id="edit-form">
+            <section class="section-flat" id="edit-form">
                 <div class="section-header">
                     <div>
                         <h2 class="section-title">Ubah Data Akun</h2>
@@ -342,7 +349,7 @@
         @endif
 
         {{-- Reset Password --}}
-        <section class="panel section-panel">
+        <section class="section-flat">
             <div class="section-header">
                 <div>
                     <h2 class="section-title">Reset Password Pengguna</h2>

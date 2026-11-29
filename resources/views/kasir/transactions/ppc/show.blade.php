@@ -106,7 +106,9 @@
 
     .table-wrapper {
         width: 100%;
+        max-width: 100%;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .data-table {
@@ -152,6 +154,10 @@
     @media (max-width: 650px) {
         .info-grid {
             grid-template-columns: minmax(0, 1fr);
+        }
+
+        .data-table {
+            min-width: 520px;
         }
     }
 

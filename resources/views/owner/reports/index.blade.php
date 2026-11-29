@@ -13,7 +13,8 @@
     }
 
     .filter-panel {
-        padding: 18px 20px;
+        padding: 0 0 16px;
+        border-bottom: 1px solid #E2E5EA;
     }
 
     .filter-grid {
@@ -146,7 +147,16 @@
         line-height: 1.45;
     }
 
+    .section-flat {
+        min-width: 0;
+        padding: 18px 20px;
+        border: 1px solid #E2E5EA;
+        border-radius: 12px;
+        background: #FFFFFF;
+    }
+
     .section-panel {
+        min-width: 0;
         padding: 20px;
     }
 
@@ -182,7 +192,9 @@
 
     .table-wrapper {
         width: 100%;
+        max-width: 100%;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .data-table {
@@ -220,10 +232,16 @@
     }
 
     .empty-state {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
         padding: 24px 12px;
         text-align: center;
         color: var(--muted);
         font-size: 12px;
+        line-height: 1.6;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
     .info-note {
@@ -262,7 +280,11 @@
         }
 
         .data-table {
-            min-width: 480px;
+            min-width: 520px;
+        }
+
+        .data-table:has(.empty-state) {
+            min-width: 100%;
         }
     }
 </style>
@@ -279,7 +301,7 @@
     @endif
 
     {{-- Filter periode laporan --}}
-    <section class="panel filter-panel">
+    <section class="filter-panel">
         <form method="GET" action="{{ route('owner.reports.index') }}" class="filter-grid">
             <div>
                 <label for="period" class="form-label">Periode Laporan</label>
@@ -377,7 +399,7 @@
 
     {{-- 2 & 3. Laporan Membership dan Pay-Per-Class --}}
     <section class="two-col-grid">
-        <article class="panel section-panel">
+        <article class="section-flat">
             <div class="section-header">
                 <div>
                     <h2 class="section-title">Laporan Keanggotaan (Membership)</h2>
@@ -405,7 +427,7 @@
             </div>
         </article>
 
-        <article class="panel section-panel">
+        <article class="section-flat">
             <div class="section-header">
                 <div>
                     <h2 class="section-title">Laporan Tiket Pay-Per-Class (PPC)</h2>
@@ -435,7 +457,7 @@
     </section>
 
     {{-- 4 & 5. Laporan Absensi & Analitik Kelas --}}
-    <section class="panel section-panel">
+    <section class="section-flat">
         <div class="section-header">
             <div>
                 <h2 class="section-title">Ringkasan Absensi &amp; Analitik Kelas</h2>

@@ -23,7 +23,16 @@
     }
 
     .section-panel {
+        min-width: 0;
         padding: 20px;
+    }
+
+    .section-flat {
+        min-width: 0;
+        padding: 20px;
+        border: 1px solid #E2E5EA;
+        border-radius: 14px;
+        background: #FFFFFF;
     }
 
     .section-header {
@@ -108,7 +117,9 @@
 
     .table-wrapper {
         width: 100%;
+        max-width: 100%;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .data-table {
@@ -223,10 +234,16 @@
     }
 
     .empty-state {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
         padding: 24px 15px;
         text-align: center;
         color: #6B6670;
         font-size: 12px;
+        line-height: 1.6;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
     @media (max-width: 900px) {
@@ -243,6 +260,10 @@
 
         .data-table {
             min-width: 580px;
+        }
+
+        .data-table:has(.empty-state) {
+            min-width: 100%;
         }
     }
 </style>
@@ -385,7 +406,7 @@
 
     {{-- Form edit inline --}}
     @if ($isEditing)
-        <section class="panel section-panel" id="edit-form">
+        <section class="section-flat" id="edit-form">
             <div class="section-header">
                 <div>
                     <h2 class="section-title">Ubah Data Member</h2>
@@ -531,7 +552,7 @@
     @endif
 
     {{-- Riwayat Membership --}}
-    <section class="panel section-panel">
+    <section class="section-flat">
         <div class="section-header">
             <div>
                 <h2 class="section-title">Riwayat Membership</h2>
@@ -589,7 +610,7 @@
     </section>
 
     {{-- Riwayat Transaksi --}}
-    <section class="panel section-panel">
+    <section class="section-flat">
         <div class="section-header">
             <div>
                 <h2 class="section-title">Riwayat Transaksi</h2>
@@ -643,7 +664,7 @@
     </section>
 
     {{-- Riwayat Absensi --}}
-    <section class="panel section-panel">
+    <section class="section-flat">
         <div class="section-header">
             <div>
                 <h2 class="section-title">Riwayat Absensi</h2>

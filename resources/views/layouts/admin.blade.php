@@ -44,12 +44,21 @@
 
         /* Sidebar */
         .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 215px;
-            flex-shrink: 0;
-            min-height: 100vh;
+            height: 100vh;
+            height: 100dvh;
+            overflow-y: auto;
             padding: 22px 13px;
             background: var(--primary-dark);
             color: #fff;
+            z-index: 20;
+        }
+
+        .sidebar-header {
+            margin-bottom: 20px;
         }
 
         .brand {
@@ -57,7 +66,7 @@
             align-items: center;
             gap: 10px;
             padding: 0 5px;
-            margin-bottom: 38px;
+            margin-bottom: 0;
         }
 
         .brand img {
@@ -133,6 +142,7 @@
         .main-area {
             flex: 1;
             min-width: 0;
+            margin-left: 215px;
             padding: 25px 27px 35px;
         }
 
@@ -162,52 +172,122 @@
             font-size: 12px;
         }
 
-        .user-area {
+        /* ── Sidebar: identitas pengguna ── */
+        .sidebar-user {
             display: flex;
             align-items: center;
-            gap: 11px;
+            gap: 10px;
+            padding: 10px 8px;
+            margin-bottom: 18px;
+            border-top: 1px solid rgba(255,255,255,.10);
+            border-bottom: 1px solid rgba(255,255,255,.10);
         }
 
-        .user-avatar {
+        .sidebar-user-avatar {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 38px;
-            height: 38px;
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             background: #E62434;
-            color: #FFFFFF;
+            color: #fff;
+            font-size: 13px;
             font-weight: 800;
         }
 
-        .user-details strong {
-            display: block;
-            font-size: 12px;
+        .sidebar-user-info {
+            flex: 1;
+            min-width: 0;
         }
 
-        .user-details span {
+        .sidebar-user-info strong {
             display: block;
-            margin-top: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-user-info span {
+            display: block;
+            margin-top: 2px;
+            font-size: 9px;
             color: #C0C5CD;
-            font-size: 10px;
+            letter-spacing: .5px;
         }
 
-        .logout-form {
-            margin-left: 9px;
-        }
-
-        .logout-button {
-            padding: 9px 13px;
-            border: 1px solid #d4dfdc;
-            border-radius: 8px;
-            background: #fff;
-            color: var(--text);
+        .sidebar-logout {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border: 1px solid rgba(255,255,255,.22);
+            border-radius: 7px;
+            background: transparent;
+            color: #C0C5CD;
             cursor: pointer;
-            font-size: 12px;
+            font-size: 14px;
+            transition: background .2s, color .2s;
         }
 
-        .logout-button:hover {
-            background: #f3f7f6;
+        .sidebar-logout:hover {
+            background: rgba(230,36,52,.25);
+            color: #fff;
+            border-color: rgba(230,36,52,.5);
+        }
+
+        /* ── Mobile: user chip di header brand ── */
+        .mobile-user-chip {
+            display: none; /* muncul hanya di mobile */
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .mobile-user-chip .chip-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #E62434;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .mobile-user-chip .chip-role {
+            font-size: 11px;
+            font-weight: 600;
+            color: #C0C5CD;
+            white-space: nowrap;
+        }
+
+        .mobile-user-chip .chip-logout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border: 1px solid rgba(255,255,255,.22);
+            border-radius: 7px;
+            background: transparent;
+            color: #C0C5CD;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background .2s;
+        }
+
+        .mobile-user-chip .chip-logout:hover {
+            background: rgba(230,36,52,.25);
+            color: #fff;
         }
 
         /* Konten */
@@ -298,13 +378,33 @@
             }
 
             .sidebar {
+                position: static;
                 width: 100%;
+                height: auto;
                 min-height: auto;
+                overflow-y: visible;
                 padding: 14px;
             }
 
+            .sidebar-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+
             .brand {
-                margin-bottom: 18px;
+                min-width: 0;
+                padding: 0;
+            }
+
+            .mobile-user-chip {
+                display: flex;
+            }
+
+            .sidebar-user {
+                display: none;
             }
 
             .menu-label {
@@ -314,6 +414,7 @@
             .sidebar-nav {
                 flex-direction: row;
                 overflow-x: auto;
+                max-width: 100%;
             }
 
             .nav-link {
@@ -321,19 +422,25 @@
             }
 
             .main-area {
+                margin-left: 0;
                 padding: 20px 15px;
             }
         }
 
         @media (max-width: 560px) {
             .topbar {
-                align-items: flex-start;
-                flex-direction: column;
+                padding: 12px 14px;
             }
 
-            .user-area {
-                width: 100%;
-                flex-wrap: wrap;
+            .page-heading h1 {
+                font-size: 18px;
+                line-height: 1.25;
+                margin-bottom: 4px;
+            }
+
+            .page-heading p {
+                font-size: 11px;
+                line-height: 1.35;
             }
         }
     </style>
@@ -347,16 +454,56 @@
 
     <aside class="sidebar">
 
-        <div class="brand">
-            <img
-                src="{{ asset('images/logo-taka-studio.jpg') }}"
-                alt="Taka Studio"
-            >
+        <div class="sidebar-header">
+            <div class="brand">
+                <img
+                    src="{{ asset('images/logo-taka-studio.jpg') }}?v={{ @filemtime(public_path('images/logo-taka-studio.jpg')) ?: '1' }}"
+                    alt="Taka Studio"
+                    width="38"
+                    height="43"
+                    loading="eager"
+                    decoding="sync"
+                    fetchpriority="high"
+                >
 
-            <div>
-                <div class="brand-name">SIM-Sanggar</div>
-                <div class="brand-subtitle">Taka Studio</div>
+                <div>
+                    <div class="brand-name">SIM-Sanggar</div>
+                    <div class="brand-subtitle">Taka Studio</div>
+                </div>
             </div>
+
+            <div class="mobile-user-chip">
+                <div class="chip-avatar">
+                    {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                </div>
+
+                <span class="chip-role">{{ auth()->user()->role?->name ?? 'Pengguna' }}</span>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="chip-logout" title="Logout" aria-label="Logout">
+                        ↪
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="sidebar-user-avatar">
+                {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+            </div>
+
+            <div class="sidebar-user-info">
+                <strong>{{ auth()->user()->name }}</strong>
+                <span>{{ auth()->user()->role?->name ?? 'Pengguna' }}</span>
+            </div>
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="sidebar-logout" title="Logout" aria-label="Logout">
+                    ↪
+                </button>
+            </form>
         </div>
 
         <div class="menu-label">MENU ADMINISTRATOR</div>
@@ -448,31 +595,6 @@
                 <p>@yield('page-description', 'Sistem Informasi Manajemen Sanggar Senam')</p>
             </div>
 
-            <div class="user-area">
-
-                <div class="user-avatar">
-                    {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
-                </div>
-
-                <div class="user-details">
-                    <strong>{{ auth()->user()->name }}</strong>
-                    <span>{{ auth()->user()->role?->name ?? 'Pengguna' }}</span>
-                </div>
-
-                <form
-                    class="logout-form"
-                    method="POST"
-                    action="{{ route('logout') }}"
-                >
-                    @csrf
-
-                    <button type="submit" class="logout-button">
-                        ↪ Logout
-                    </button>
-                </form>
-
-            </div>
-
         </header>
 
         <section class="content">
@@ -482,6 +604,45 @@
     </main>
 
 </div>
+
+<script>
+    (function () {
+        function syncMobileNavPosition() {
+            if (!window.matchMedia('(max-width: 850px)').matches) {
+                return;
+            }
+
+            var nav = document.querySelector('.sidebar-nav');
+            if (!nav || nav.scrollWidth <= nav.clientWidth) {
+                return;
+            }
+
+            var active = nav.querySelector('.nav-link.active');
+            if (!active) {
+                return;
+            }
+
+            var navRect = nav.getBoundingClientRect();
+            var itemRect = active.getBoundingClientRect();
+
+            if (itemRect.left >= navRect.left && itemRect.right <= navRect.right) {
+                return;
+            }
+
+            var maxScroll = nav.scrollWidth - nav.clientWidth;
+            var centered = nav.scrollLeft + (itemRect.left - navRect.left) - ((navRect.width - itemRect.width) / 2);
+            nav.scrollLeft = Math.max(0, Math.min(maxScroll, centered));
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () {
+                window.requestAnimationFrame(syncMobileNavPosition);
+            });
+        } else {
+            window.requestAnimationFrame(syncMobileNavPosition);
+        }
+    })();
+</script>
 
 @stack('scripts')
 
