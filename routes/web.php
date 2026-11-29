@@ -11,9 +11,11 @@ use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\MembershipPackageController;
 use App\Http\Controllers\Admin\StudioClassController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use App\Http\Controllers\Owner\ReportController as OwnerReportController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman utama
@@ -166,6 +168,22 @@ Route::middleware('auth')->group(function () {
 
         Route::patch('/compensation-rules/{rule}/status', [InstructorCompensationRuleController::class, 'toggleStatus'])
             ->name('compensation-rules.toggle-status');
+
+        // Kelola Pengguna
+        Route::get('/users', [AdminUserController::class, 'index'])
+            ->name('users.index');
+
+        Route::post('/users', [AdminUserController::class, 'store'])
+            ->name('users.store');
+
+        Route::get('/users/{user}', [AdminUserController::class, 'show'])
+            ->name('users.show');
+
+        Route::put('/users/{user}', [AdminUserController::class, 'update'])
+            ->name('users.update');
+
+        Route::patch('/users/{user}/password', [AdminUserController::class, 'resetPassword'])
+            ->name('users.reset-password');
     });
 
     // Khusus Kasir
@@ -235,6 +253,16 @@ Route::middleware('auth')->group(function () {
             Route::get('/reports', [OwnerReportController::class, 'index'])
                 ->name('reports.index');
         });
+
+    // Profil Akun (Semua Role Terautentikasi)
+    Route::get('/profile', [ProfileController::class, 'show'])
+        ->name('profile.show');
+
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->name('profile.password');
 
     // Logout
     Route::post('/logout', [

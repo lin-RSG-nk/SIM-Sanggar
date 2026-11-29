@@ -309,6 +309,14 @@
                 Honor Instruktur
             </span>
 
+            <a
+                href="{{ route('profile.show') }}"
+                class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}"
+            >
+                <span class="nav-icon">⚙</span>
+                Profil
+            </a>
+
         </nav>
 
     </aside>

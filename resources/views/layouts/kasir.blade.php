@@ -368,10 +368,13 @@
                 Absensi
             </a>
 
-            <span class="nav-link disabled">
-                <span class="nav-icon">♙</span>
+            <a
+                href="{{ route('profile.show') }}"
+                class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}"
+            >
+                <span class="nav-icon">⚙</span>
                 Profil
-            </span>
+            </a>
 
         </nav>
 

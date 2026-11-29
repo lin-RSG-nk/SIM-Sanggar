@@ -363,10 +363,13 @@
 
         <nav class="sidebar-nav">
 
-            <span class="nav-link disabled" title="Tahap pengembangan berikutnya">
+            <a
+                href="{{ route('admin.users.index') }}"
+                class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}"
+            >
                 <span class="nav-icon">♙</span>
                 Pengguna
-            </span>
+            </a>
 
             <a
                 href="{{ route('admin.classes.index') }}"
@@ -429,10 +432,13 @@
                 Laporan
             </span>
 
-            <span class="nav-link disabled">
+            <a
+                href="{{ route('profile.show') }}"
+                class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}"
+            >
                 <span class="nav-icon">⚙</span>
                 Profil
-            </span>
+            </a>
 
         </nav>
 
