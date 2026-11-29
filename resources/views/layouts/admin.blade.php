@@ -427,11 +427,6 @@
                 Aturan Honor
             </a>
 
-            <span class="nav-link disabled">
-                <span class="nav-icon">▥</span>
-                Laporan
-            </span>
-
             <a
                 href="{{ route('profile.show') }}"
                 class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}"

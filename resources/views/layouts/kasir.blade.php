@@ -339,11 +339,6 @@
                 Data Member
             </a>
 
-            <span class="nav-link disabled">
-                <span class="nav-icon">✓</span>
-                Validasi Member
-            </span>
-
             <a
                 href="{{ route('kasir.transactions.ppc.index') }}"
                 class="nav-link {{ request()->routeIs('kasir.transactions.ppc.*') ? 'active' : '' }}"

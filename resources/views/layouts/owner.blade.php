@@ -304,9 +304,18 @@
                 Laporan
             </a>
 
-            <span class="nav-link disabled" title="Tahap pengembangan berikutnya">
+            <span
+                class="nav-link disabled"
+                title="Perhitungan honor instruktur masih menunggu finalisasi kebijakan kompensasi"
+                aria-disabled="true"
+            >
                 <span class="nav-icon">◷</span>
-                Honor Instruktur
+                <span>
+                    Honor Instruktur
+                    <small style="display:block;font-size:9px;color:#9BA1AA;font-weight:400;margin-top:2px;">
+                        Menunggu kebijakan kompensasi
+                    </small>
+                </span>
             </span>
 
             <a
