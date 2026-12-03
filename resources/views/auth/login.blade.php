@@ -160,6 +160,50 @@
             box-shadow: 0 0 0 3px rgba(138, 0, 20, .12);
         }
 
+        .password-field {
+            position: relative;
+        }
+
+        .password-input {
+            padding-right: 46px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 6px;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: color .2s, background-color .2s;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary);
+            background: rgba(138, 0, 20, .07);
+        }
+
+        .password-toggle:focus-visible {
+            outline: 2px solid rgba(138, 0, 20, .35);
+            outline-offset: 2px;
+            color: var(--primary);
+        }
+
+        .password-toggle svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+
         .error-alert {
             display: flex;
             gap: 9px;
@@ -295,15 +339,57 @@
             <div class="form-group">
                 <label for="password">Kata sandi</label>
 
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    class="form-control"
-                    placeholder="Masukkan kata sandi"
-                    autocomplete="current-password"
-                    required
-                >
+                <div class="password-field">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-control password-input"
+                        placeholder="Masukkan kata sandi"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        id="toggle-password"
+                        class="password-toggle"
+                        aria-label="Tampilkan kata sandi"
+                        aria-pressed="false"
+                        aria-controls="password"
+                    >
+                        <svg
+                            class="icon-eye-closed"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C7 20 2.73 16.89 1 12c.74-2.1 2.02-3.96 3.68-5.38" />
+                            <path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c5 0 9.27 3.11 11 8a11.05 11.05 0 0 1-2.16 3.19" />
+                            <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                        </svg>
+
+                        <svg
+                            class="icon-eye-open"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            hidden
+                        >
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             @if ($errors->any())
@@ -321,6 +407,36 @@
         </form>
 
     </main>
+
+    <script>
+        (function () {
+            var passwordInput = document.getElementById('password');
+            var toggleButton = document.getElementById('toggle-password');
+
+            if (!passwordInput || !toggleButton) {
+                return;
+            }
+
+            var eyeClosed = toggleButton.querySelector('.icon-eye-closed');
+            var eyeOpen = toggleButton.querySelector('.icon-eye-open');
+
+            toggleButton.addEventListener('click', function () {
+                var isHidden = passwordInput.type === 'password';
+                passwordInput.type = isHidden ? 'text' : 'password';
+
+                toggleButton.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+                toggleButton.setAttribute(
+                    'aria-label',
+                    isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
+                );
+
+                if (eyeClosed && eyeOpen) {
+                    eyeClosed.toggleAttribute('hidden', isHidden);
+                    eyeOpen.toggleAttribute('hidden', !isHidden);
+                }
+            });
+        })();
+    </script>
 
 </body>
 </html>
